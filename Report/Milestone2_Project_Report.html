@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CSET302 Milestone-II Technical Report: NFA Simulator</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">CSET302 Milestone-II Technical Report: NFA
+Simulator</h1>
+</header>
+<h1 id="bennett-university">BENNETT UNIVERSITY</h1>
+<h2
+id="school-of-computer-science-engineering-and-technology-scset">School
+of Computer Science Engineering and Technology (SCSET)</h2>
+<h2 id="cset302-automata-theory-and-computability">### CSET302: Automata
+Theory and Computability</h2>
+<h1 id="technical-project-report-milestone-ii">Technical Project Report
+— Milestone II</h1>
+<h2
+id="nfa-simulator-design-layered-architecture-mathematical-verification-and-web-based-interactive-visualization">NFA
+Simulator: Design, Layered Architecture, Mathematical Verification, and
+Web-Based Interactive Visualization</h2>
+<p><strong>Course Code / Title:</strong> CSET302 – Automata Theory and
+Computability<br />
+<strong>Project Title:</strong> NFA Simulator (Milestone-II: Final
+Simulator Demonstration &amp; Evaluation)<br />
+<strong>Evaluation Dates:</strong> 23–27 November 2026<br />
+<strong>Submitted to:</strong> Dr. Rashmi Kumari<br />
+<strong>Programme:</strong> B.Tech Computer Science and
+Engineering<br />
+<strong>Submission Date:</strong> 27 November 2026</p>
+<h3 id="project-team-members">Project Team Members</h3>
+<table>
+<colgroup>
+<col style="width: 29%" />
+<col style="width: 23%" />
+<col style="width: 23%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">S.No.</th>
+<th style="text-align: left;">Student Name</th>
+<th style="text-align: left;">Enrolment / Student ID</th>
+<th style="text-align: left;">Role / Core Responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;"><strong>Ayush Jain</strong></td>
+<td style="text-align: left;">E22CSEU0001</td>
+<td style="text-align: left;">Formal Model, Mathematical Invariant Proof
+&amp; Schema Specification</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;"><strong>Nimish Jain</strong></td>
+<td style="text-align: left;">E22CSEU0002</td>
+<td style="text-align: left;">Simulation Engine, Active-State Set
+Tracking &amp; Path Extraction</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;"><strong>Vinit Jha</strong></td>
+<td style="text-align: left;">E22CSEU0003</td>
+<td style="text-align: left;"><span
+class="math inline"><em>ϵ</em></span>-Closure Algorithm, Cyclic
+Termination &amp; Edge-Case Validation</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><strong>Devansh Gulia</strong></td>
+<td style="text-align: left;">E22CSEU0004</td>
+<td style="text-align: left;">Layered CLI/API Architecture, Server REST
+Endpoints &amp; Automated Test Suite</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;"><strong>Ryaan Singh</strong></td>
+<td style="text-align: left;">E22CSEU0005</td>
+<td style="text-align: left;">Web Frontend Visualizer (Canvas SVG,
+Stepper, Tape) &amp; Technical Report</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Nondeterministic Finite Automata (NFAs) represent a fundamental model
+in formal language theory, enabling expressive characterizations of
+regular languages through branching transitions and spontaneous state
+changes (<span class="math inline"><em>ϵ</em></span>-moves). However,
+students learning automata theory routinely struggle with concurrency
+and branching; tracing individual branches manually often results in
+premature string rejection or incorrect acceptance prior to consuming
+the full input word.</p>
+<p>This project delivers a complete, modular, and mathematically
+validated <strong>NFA Simulator</strong> featuring an end-to-end Python
+engine and a reactive, interactive web workbench. The simulator operates
+on the principle of <strong>active-state set tracking</strong>,
+maintaining the exact subset of reachable states at each prefix step
+with polynomial complexity <span
+class="math inline"><em>O</em>(<em>n</em>(<em>m</em> + <em>E</em>))</span>.
+The system comprises: (1) strict formal validation enforcing state and
+alphabet invariants, (2) cycle-safe <span
+class="math inline"><em>ϵ</em></span>-closure computation via
+breadth-first search, (3) step-by-step trace generation, (4) concrete
+accepting computation path extraction, (5) multi-tier architecture
+featuring a zero-dependency Python REST API and pure-Python SVG vector
+generator, and (6) a modern web frontend featuring animated tape
+inspection, glowing active states, dynamic playback stepper, live JSON
+editor, and batch testing tools.</p>
+<p>Verification was performed through an automated suite of 16 unit
+tests achieving a 100% pass rate, including an exhaustive property test
+evaluating all 511 binary words of length <span
+class="math inline"> ≤ 8</span> against an independent language
+specification. The resulting platform bridges theoretical formalism and
+intuitive visualization for academic demonstration.</p>
+<hr />
+<h2 id="introduction">1. Introduction</h2>
+<h3 id="motivation-and-learning-objective">1.1 Motivation and Learning
+Objective</h3>
+<p>In deterministic finite automata (DFAs), each configuration of a
+current state and an input symbol maps to exactly one successor state.
+Conversely, a Nondeterministic Finite Automaton (NFA) permits zero, one,
+or multiple transitions on the same symbol, as well as spontaneous
+transitions on the empty string (<span
+class="math inline"><em>ϵ</em></span>) that consume no input.</p>
+<p>While the subset construction theorem guarantees that NFAs and DFAs
+have identical computational power (both recognizing exactly the family
+of regular languages), nondeterministic execution is inherently more
+difficult to conceptualize and trace: 1. <strong>Branch
+Ambiguity:</strong> A student analyzing a single computation branch may
+choose a dead end and incorrectly declare the string rejected, failing
+to observe that an alternate branch reaches an accepting state. 2.
+<strong>Premature Acceptance:</strong> Encountering an accepting state
+midway through an input word does not establish membership in the
+language; all symbols must be consumed. 3. <strong><span
+class="math inline"><em>ϵ</em></span>-Transitions and Cycles:</strong>
+Spontaneous transitions allow state propagation without symbol
+consumption, where cycles of <span
+class="math inline"><em>ϵ</em></span>-moves can trap manual tracers in
+loops.</p>
+<p>The central pedagogical objective of this project is to render
+nondeterministic computation completely observable, deterministic, and
+verifiable through mathematical set tracking and step-by-step visual
+animation.</p>
+<h3 id="problem-statement">1.2 Problem Statement</h3>
+<p>Design, engineer, and evaluate an offline, reliable NFA Simulator
+that: - Ingests formal automata definitions in structured JSON format. -
+Strictly validates all mathematical properties (<span
+class="math inline"><em>Q</em>, <em>Σ</em>, <em>δ</em>, <em>q</em><sub>0</sub>, <em>F</em></span>)
+and candidate strings, emitting descriptive diagnostics for malformed
+inputs. - Tracks all reachable active states after each prefix using
+active-state set tracking. - Correctly computes <span
+class="math inline"><em>ϵ</em></span>-closure with cycle-safe
+termination guarantees. - Delivers reproducible step-by-step traces,
+final acceptance/rejection decisions, and concrete computation paths. -
+Provides a modern interactive web frontend and CLI visualizer with
+animated tape stepping and glowing state highlights.</p>
+<h3 id="milestone-scope">1.3 Milestone Scope</h3>
+<p>Milestone-I defined the problem, mathematical model, and initial CLI
+prototype. Milestone-II delivers the production system: full <span
+class="math inline"><em>ϵ</em></span>-NFA simulation, layered system
+architecture, REST API backend, web frontend workbench, pure-Python SVG
+layout engine, automated test suite with property verification, and
+complete documentation.</p>
+<hr />
+<h2 id="objectives-and-requirements">2. Objectives and Requirements</h2>
+<h3 id="functional-requirements">2.1 Functional Requirements</h3>
+<p>Table 1 outlines the functional requirements implemented and verified
+in the simulator.</p>
+<p><strong>Table 1. Functional Requirements and Acceptance
+Criteria</strong> | ID | Requirement | Formal Specification | Acceptance
+Criterion | |:—:|:—|:—|:—| | <strong>FR1</strong> | Automaton Ingestion
+| Ingest structured JSON representing 5-tuple <span
+class="math inline">(<em>Q</em>, <em>Σ</em>, <em>δ</em>, <em>q</em><sub>0</sub>, <em>F</em>)</span>.
+| Instantiates immutable data structures for states, alphabet,
+transitions, and endpoints. | | <strong>FR2</strong> | Definition
+Validation | Enforce <span class="math inline"><em>Q</em> ≠ ∅</span>,
+<span class="math inline"><em>Σ</em> ⊂ Char</span>, <span
+class="math inline"><em>q</em><sub>0</sub> ∈ <em>Q</em></span>, <span
+class="math inline"><em>F</em> ⊆ <em>Q</em></span>, and <span
+class="math inline"><em>δ</em> : <em>Q</em> × (<em>Σ</em> ∪ {<em>ϵ</em>}) → 𝒫(<em>Q</em>)</span>.
+| Raise descriptive <code>ValueError</code> upon finding undeclared
+states, symbols, or missing fields. | | <strong>FR3</strong> |
+Active-State Set Tracking | For active set <span
+class="math inline"><em>A</em><sub><em>k</em></sub></span> and symbol
+<span class="math inline"><em>a</em></span>, compute <span
+class="math inline"><em>A</em><sub><em>k</em> + 1</sub> = <em>ϵ</em>-closure(⋃<sub><em>q</em> ∈ <em>A</em><sub><em>k</em></sub></sub><em>δ</em>(<em>q</em>, <em>a</em>))</span>.
+| Merge parallel branches using hash-set union without duplicate state
+entries. | | <strong>FR4</strong> | <span
+class="math inline"><em>ϵ</em></span>-Closure Computation | Compute
+reflexive-transitive closure of states reachable via <span
+class="math inline"><em>ϵ</em></span>-transitions. | Expand reachable
+states; terminate safely without infinite recursion on <span
+class="math inline"><em>ϵ</em></span>-cycles. | | <strong>FR5</strong> |
+Deterministic Step Trace | Output step number, consumed symbol, and
+sorted active state set. | Standard format:
+<code>k  'sym'  {q_i, q_j}</code> matching reference specification. | |
+<strong>FR6</strong> | Acceptance Decision | <span
+class="math inline"><em>w</em> ∈ <em>L</em>(<em>M</em>) ⇔ <em>A</em><sub><em>n</em></sub> ∩ <em>F</em> ≠ ∅</span>
+after consuming all <span class="math inline"><em>n</em></span> symbols.
+| Display <code>ACCEPT</code> if intersection is non-empty, else
+<code>REJECT</code>. | | <strong>FR7</strong> | Input Word Validation |
+Ensure every symbol in candidate string <span
+class="math inline"><em>w</em></span> belongs to declared <span
+class="math inline"><em>Σ</em></span>. | Halt immediately before
+simulation and report exact 1-based character position and symbol. | |
+<strong>FR8</strong> | Boundary Case Handling | Support empty string
+<span class="math inline"><em>ϵ</em></span>, missing transitions, empty
+accepting set <span class="math inline"><em>F</em> = ∅</span>, and dead
+ends. | Transition cleanly to empty set <span
+class="math inline">∅</span> or accept/reject according to formal
+semantics. | | <strong>FR9</strong> | Accepting Path Extraction |
+Reconstruct a concrete transition sequence from <span
+class="math inline"><em>q</em><sub>0</sub></span> to <span
+class="math inline"><em>q</em><sub><em>f</em></sub> ∈ <em>F</em></span>
+accepting <span class="math inline"><em>w</em></span>. | Emit valid
+sequence of <span
+class="math inline">(<em>q</em><sub><em>i</em></sub>, <em>a</em>, <em>q</em><sub><em>j</em></sub>)</span>
+triples via breadth-first search pathfinder. | | <strong>FR10</strong> |
+Interactive Web Frontend | Responsive browser application with tape
+playback, visual SVG canvas, JSON editor, and batch tester. | Provide
+zero-dependency browser workbench backed by Python REST API. |</p>
+<h3 id="non-functional-requirements">2.2 Non-Functional
+Requirements</h3>
+<ul>
+<li><strong>Performance:</strong> Asymptotic simulation runtime bounded
+by <span
+class="math inline"><em>O</em>(<em>n</em>(<em>m</em> + <em>E</em>))</span>,
+with working memory bounded by <span
+class="math inline"><em>O</em>(<em>m</em>)</span> for state set <span
+class="math inline"><em>m</em> = |<em>Q</em>|</span>.</li>
+<li><strong>Determinism:</strong> Active states are sorted
+alphabetically when rendered, ensuring identical trace outputs across
+platforms.</li>
+<li><strong>Modularity:</strong> Strict separation between core
+mathematical domain (<code>nfa.py</code>), presentation/CLI
+(<code>main.py</code>), visualizers (<code>visualizer.py</code>), and
+web services (<code>server.py</code>).</li>
+<li><strong>Portability:</strong> Built exclusively using the Python 3
+standard library; zero third-party packages required for simulation,
+testing, or vector diagram generation.</li>
+</ul>
+<hr />
+<h2 id="background-and-theory">3. Background and Theory</h2>
+<h3 id="formal-definition-of-nondeterministic-finite-automata">3.1
+Formal Definition of Nondeterministic Finite Automata</h3>
+<p>Formally, a Nondeterministic Finite Automaton with <span
+class="math inline"><em>ϵ</em></span>-transitions (<span
+class="math inline"><em>ϵ</em></span>-NFA) is defined as a 5-tuple:
+<span
+class="math display"><em>M</em> = (<em>Q</em>, <em>Σ</em>, <em>δ</em>, <em>q</em><sub>0</sub>, <em>F</em>)</span>
+where: 1. <span class="math inline"><em>Q</em></span> is a finite,
+non-empty set of state identifiers. 2. <span
+class="math inline"><em>Σ</em></span> is a finite set of input symbols
+(the alphabet), with <span
+class="math inline"><em>ϵ</em> ∉ <em>Σ</em></span>. 3. <span
+class="math inline"><em>δ</em> : <em>Q</em> × (<em>Σ</em> ∪ {<em>ϵ</em>}) → 𝒫(<em>Q</em>)</span>
+is the transition function mapping each pair of state and symbol (or
+<span class="math inline"><em>ϵ</em></span>) to a subset of <span
+class="math inline"><em>Q</em></span> in the power set <span
+class="math inline">𝒫(<em>Q</em>)</span>. 4. <span
+class="math inline"><em>q</em><sub>0</sub> ∈ <em>Q</em></span> is the
+designated start state. 5. <span
+class="math inline"><em>F</em> ⊆ <em>Q</em></span> is the set of
+accepting (final) states.</p>
+<h3 id="extended-transition-function-and-language-recognition">3.2
+Extended Transition Function and Language Recognition</h3>
+<p>The extended transition function <span
+class="math inline"><em>δ̂</em> : <em>Q</em> × <em>Σ</em><sup>*</sup> → 𝒫(<em>Q</em>)</span>
+formalizes the set of states reachable by consuming a string <span
+class="math inline"><em>w</em> ∈ <em>Σ</em><sup>*</sup></span>: -
+<strong>Base Case (<span
+class="math inline"><em>w</em> = <em>ϵ</em></span>):</strong> <span
+class="math display"><em>δ̂</em>(<em>q</em>, <em>ϵ</em>) = ECLOSE(<em>q</em>)</span>
+- <strong>Inductive Step (<span
+class="math inline"><em>w</em> = <em>x</em><em>a</em></span>, where
+<span
+class="math inline"><em>x</em> ∈ <em>Σ</em><sup>*</sup>, <em>a</em> ∈ <em>Σ</em></span>):</strong>
+<span
+class="math display"><em>δ̂</em>(<em>q</em>, <em>x</em><em>a</em>) = ECLOSE(⋃<sub><em>p</em> ∈ <em>δ̂</em>(<em>q</em>, <em>x</em>)</sub><em>δ</em>(<em>p</em>, <em>a</em>))</span></p>
+<p>The language accepted by <span class="math inline"><em>M</em></span>,
+denoted <span class="math inline"><em>L</em>(<em>M</em>)</span>, is
+defined as: <span
+class="math display"><em>L</em>(<em>M</em>) = {<em>w</em> ∈ <em>Σ</em><sup>*</sup> ∣ <em>δ̂</em>(<em>q</em><sub>0</sub>, <em>w</em>) ∩ <em>F</em> ≠ ∅}</span></p>
+<p>A string <span class="math inline"><em>w</em></span> is accepted if
+and only if at least one complete computation path starting at <span
+class="math inline"><em>q</em><sub>0</sub></span> and consuming all
+symbols of <span class="math inline"><em>w</em></span> ends in an
+accepting state <span
+class="math inline"><em>q</em><sub><em>f</em></sub> ∈ <em>F</em></span>.</p>
+<h3 id="active-state-set-tracking-vs.-alternative-approaches">3.3
+Active-State Set Tracking vs. Alternative Approaches</h3>
+<ul>
+<li><strong>Backtracking / Tree Search:</strong> Explores each branch
+sequentially. In the worst case, branching induces an exponential search
+space <span
+class="math inline"><em>O</em>(|<em>Σ</em>|<sup><em>n</em></sup>)</span>.</li>
+<li><strong>Subset Construction to Full DFA:</strong> Converts the NFA
+into a deterministic machine upfront. While processing a string on the
+resulting DFA takes <span
+class="math inline"><em>O</em>(<em>n</em>)</span> time, constructing the
+DFA requires <span
+class="math inline"><em>O</em>(2<sup>|<em>Q</em>|</sup>)</span> states
+in the worst case, most of which may never be visited by candidate
+inputs.</li>
+<li><strong>Active-State Set Tracking (Chosen Approach):</strong>
+Computes only the active subset of reachable states at each symbol step.
+This guarantees polynomial runtime <span
+class="math inline"><em>O</em>(<em>n</em>(<em>m</em> + <em>E</em>))</span>
+and minimal working space <span
+class="math inline"><em>O</em>(<em>m</em>)</span> while preserving full
+transparency into concurrent branching.</li>
+</ul>
+<hr />
+<h2 id="system-design-layered-architecture">4. System Design &amp;
+Layered Architecture</h2>
+<h3 id="layered-architecture-overview">4.1 Layered Architecture
+Overview</h3>
+<p>The simulator is organized into a cohesive, five-layer architecture
+separating client presentation, network protocols, core mathematical
+domain, visual rendering, and automated verification.</p>
+<figure>
+<img
+src="file:///Users/devanshgulia/Coding/AutomataProject/Screenshots/system_architecture.png"
+alt="System Architecture" />
+<figcaption aria-hidden="true">System Architecture</figcaption>
+</figure>
+<h3 id="module-decomposition-and-layer-responsibilities">4.2 Module
+Decomposition and Layer Responsibilities</h3>
+<h4 id="layer-1-presentation-client-interfaces">Layer 1: Presentation
+&amp; Client Interfaces</h4>
+<ul>
+<li><strong>CLI Console (<code>SourceCode/main.py</code>):</strong>
+Provides command-line arguments for single-shot simulation, transition
+table output (<code>-t</code>), DOT output (<code>-d</code>), SVG export
+(<code>--svg</code>), and HTML generation (<code>--html</code>).</li>
+<li><strong>Interactive Shell (REPL):</strong> Launched with
+<code>-i</code>, allowing users to test multiple candidate strings,
+inspect transition matrices, and query state paths dynamically.</li>
+<li><strong>Web Frontend (<code>web/index.html</code>,
+<code>web/style.css</code>, <code>web/app.js</code>):</strong>
+Responsive browser application providing real-time tape stepping,
+glowing state highlights, a live JSON editor, and batch testing
+tools.</li>
+</ul>
+<h4 id="layer-2-python-http-server-rest-api-server.py">Layer 2: Python
+HTTP Server &amp; REST API (<code>server.py</code>)</h4>
+<p>Built entirely on Python’s native <code>http.server</code>, Layer 2
+provides REST endpoints without requiring external frameworks: -
+<code>POST /api/simulate</code>: Ingests a machine definition and
+candidate string, executing simulation on the Python core and returning
+structured traces, decision flags, and path chains. -
+<code>POST /api/validate</code>: Validates NFA schema constraints and
+returns normalized metadata. - <code>GET /api/presets</code>: Serves
+pre-configured reference machines from disk. -
+<code>GET /api/run-tests</code>: Executes the automated test suite and
+reports pass/fail metrics.</p>
+<h4 id="layer-3-core-domain-simulation-engine-sourcecodenfa.py">Layer 3:
+Core Domain &amp; Simulation Engine
+(<code>SourceCode/nfa.py</code>)</h4>
+<p>Encapsulates all theoretical automata constructs: - <strong>Strict
+Formal Validator (<code>validate_nfa_data</code>):</strong> Enforces
+5-tuple consistency, detecting undeclared states, invalid alphabet
+symbols, or missing required attributes. - <strong>Cycle-Safe <span
+class="math inline"><em>ϵ</em></span>-Closure Engine
+(<code>epsilon_closure</code>):</strong> Breadth-first search traversal
+with visited set hashing, preventing infinite recursion on cyclic <span
+class="math inline"><em>ϵ</em></span>-paths. - <strong>Active-State
+Transition Engine (<code>step</code>):</strong> Computes subset unions
+across all destinations <span
+class="math inline"><em>δ</em>(<em>q</em>, <em>a</em>)</span>, followed
+by <span class="math inline"><em>ϵ</em></span>-closure. -
+<strong>Accepting Path Finder
+(<code>_find_accepting_path</code>):</strong> Reconstructs a concrete
+path of <span
+class="math inline">(<em>q</em><sub><em>i</em></sub>, <em>a</em>, <em>q</em><sub><em>j</em></sub>)</span>
+transitions for accepted strings using BFS.</p>
+<h4 id="layer-4-visualization-reporting-sourcecodevisualizer.py">Layer
+4: Visualization &amp; Reporting
+(<code>SourceCode/visualizer.py</code>)</h4>
+<ul>
+<li><strong>Pure-Python SVG Vector Generator:</strong> Calculates node
+layout and curved transition arrows directly without requiring external
+Graphviz binaries.</li>
+<li><strong>ASCII / Unicode Table Formatter:</strong> Renders formatted
+state transition matrices with initial (<span
+class="math inline">→</span>) and final (<span
+class="math inline">*</span>) state indicators.</li>
+<li><strong>Graphviz DOT Exporter:</strong> Emits standards-compliant
+DOT scripts for external rendering.</li>
+</ul>
+<h4 id="layer-5-storage-automated-verification-testcases">Layer 5:
+Storage &amp; Automated Verification (<code>TestCases/</code>)</h4>
+<ul>
+<li>Contains test definitions (<code>ends_in_01.json</code>,
+<code>contains_00.json</code>, <code>epsilon_nfa.json</code>,
+<code>dead_end_nfa.json</code>, <code>start_is_final.json</code>).</li>
+<li>Automated unittest runner (<code>test_nfa.py</code>) covering 16
+test cases and an exhaustive 511-word property verifier.</li>
+</ul>
+<h3 id="core-algorithms">4.3 Core Algorithms</h3>
+<h4 id="algorithm-1-cycle-safe-epsilon-closure">Algorithm 1: Cycle-Safe
+<span class="math inline"><em>ϵ</em></span>-Closure</h4>
+<pre><code>FUNCTION EPSILON_CLOSURE(M, state_set):
+    closure = copy of state_set
+    queue = list of elements in state_set
+    
+    WHILE queue is not empty:
+        current = queue.pop_first()
+        destinations = M.transitions.get((current, &#39;ε&#39;), empty_set)
+        
+        FOR EACH dest in destinations:
+            IF dest not in closure:
+                closure.add(dest)
+                queue.append(dest)
+                
+    RETURN closure</code></pre>
+<h4 id="algorithm-2-active-state-nfa-simulation">Algorithm 2:
+Active-State NFA Simulation</h4>
+<pre><code>FUNCTION SIMULATE(M, input_string):
+    VALIDATE_ALPHABET(M, input_string)
+    
+    active = EPSILON_CLOSURE(M, {M.start_state})
+    trace = [SimulationStep(step=0, symbol=&quot;start&quot;, states=active)]
+    
+    FOR step = 1 TO length(input_string):
+        symbol = input_string[step - 1]
+        next_states = empty_set
+        
+        FOR EACH state in active:
+            destinations = M.transitions.get((state, symbol), empty_set)
+            next_states = next_states UNION destinations
+            
+        active = EPSILON_CLOSURE(M, next_states)
+        trace.append(SimulationStep(step=step, symbol=symbol, states=active))
+        
+    accepted = (active INTERSECT M.final_states) is not empty
+    RETURN SimulationResult(accepted, trace, active)</code></pre>
+<h3 id="inductive-correctness-proof">4.4 Inductive Correctness
+Proof</h3>
+<p><strong>Theorem:</strong> For any valid NFA <span
+class="math inline"><em>M</em> = (<em>Q</em>, <em>Σ</em>, <em>δ</em>, <em>q</em><sub>0</sub>, <em>F</em>)</span>
+and string <span
+class="math inline"><em>w</em> ∈ <em>Σ</em><sup>*</sup></span>, the
+algorithm returns <code>accepted = True</code> if and only if <span
+class="math inline"><em>w</em> ∈ <em>L</em>(<em>M</em>)</span>.</p>
+<p><strong>Proof by Induction on Prefix Length <span
+class="math inline"><em>k</em></span>:</strong> - <strong>Loop
+Invariant:</strong> After processing prefix <span
+class="math inline"><em>w</em>[0 : <em>k</em>]</span> of length <span
+class="math inline"><em>k</em></span>, the set <span
+class="math inline">active<sub><em>k</em></sub></span> equals exactly
+the set of all states reachable from <span
+class="math inline"><em>q</em><sub>0</sub></span> by paths labeled <span
+class="math inline"><em>w</em>[0 : <em>k</em>]</span>. - <strong>Base
+Case (<span class="math inline"><em>k</em> = 0</span>):</strong> Before
+consuming any symbol, the prefix is the empty string <span
+class="math inline"><em>ϵ</em></span>. The algorithm sets <span
+class="math inline">active<sub>0</sub> = EPSILON_CLOSURE({<em>q</em><sub>0</sub>})</span>.
+By definition of <span class="math inline"><em>δ̂</em></span>, <span
+class="math inline"><em>δ̂</em>(<em>q</em><sub>0</sub>, <em>ϵ</em>) = ECLOSE(<em>q</em><sub>0</sub>)</span>.
+The base case holds. - <strong>Inductive Step:</strong> Assume the
+invariant holds for prefix length <span
+class="math inline"><em>k</em></span>, so <span
+class="math inline">active<sub><em>k</em></sub> = <em>δ̂</em>(<em>q</em><sub>0</sub>, <em>w</em>[0 : <em>k</em>])</span>.
+For the <span class="math inline">(<em>k</em> + 1)</span>-th symbol
+<span class="math inline"><em>a</em> = <em>w</em>[<em>k</em>]</span>,
+any state <span class="math inline"><em>r</em></span> reachable after
+<span class="math inline"><em>w</em>[0 : <em>k</em> + 1]</span> must
+either: 1. Be reachable via a transition <span
+class="math inline">(<em>p</em>, <em>a</em>, <em>q</em>)</span> where
+<span
+class="math inline"><em>p</em> ∈ active<sub><em>k</em></sub></span>, or
+2. Be reachable via subsequent <span
+class="math inline"><em>ϵ</em></span>-transitions starting from such a
+state <span class="math inline"><em>q</em></span>. The inner loop
+computes <span
+class="math inline">⋃<sub><em>p</em> ∈ active<sub><em>k</em></sub></sub><em>δ</em>(<em>p</em>, <em>a</em>)</span>,
+collecting all such direct destinations <span
+class="math inline"><em>q</em></span>. Applying <span
+class="math inline">EPSILON_CLOSURE</span> expands this to all <span
+class="math inline"><em>ϵ</em></span>-reachable states <span
+class="math inline"><em>r</em></span>. Hence, <span
+class="math inline">active<sub><em>k</em> + 1</sub> = <em>δ̂</em>(<em>q</em><sub>0</sub>, <em>w</em>[0 : <em>k</em> + 1])</span>,
+and the invariant is maintained. - <strong>Termination and
+Acceptance:</strong> After processing all <span
+class="math inline"><em>n</em> = |<em>w</em>|</span> symbols, <span
+class="math inline">active<sub><em>n</em></sub> = <em>δ̂</em>(<em>q</em><sub>0</sub>, <em>w</em>)</span>.
+The condition <span
+class="math inline">active<sub><em>n</em></sub> ∩ <em>F</em> ≠ ∅</span>
+evaluates to true if and only if some state in <span
+class="math inline"><em>δ̂</em>(<em>q</em><sub>0</sub>, <em>w</em>)</span>
+is accepting, which is the exact definition of <span
+class="math inline"><em>w</em> ∈ <em>L</em>(<em>M</em>)</span>. <span
+class="math inline">◼</span></p>
+<hr />
+<h2 id="implementation">5. Implementation</h2>
+<h3 id="technology-stack-modules">5.1 Technology Stack &amp;
+Modules</h3>
+<ul>
+<li><strong>Core Implementation:</strong> Python 3 (Tested on Python
+3.12.14 and Python 3.13.5).</li>
+<li><strong>Standard Library Modules:</strong> <code>json</code>,
+<code>sys</code>, <code>os</code>, <code>argparse</code>,
+<code>typing</code>, <code>dataclasses</code>, <code>unittest</code>,
+<code>itertools</code>, <code>subprocess</code>, <code>math</code>,
+<code>html</code>, <code>http.server</code>,
+<code>urllib.parse</code>.</li>
+<li><strong>Web Frontend:</strong> Pure HTML5, modern CSS3, and vanilla
+ES6+ JavaScript. Operates both through the Python REST API server and as
+a standalone offline application.</li>
+<li><strong>Documentation Tools:</strong> Pandoc (Markdown to DOCX/HTML)
+and Headless Google Chrome (HTML to A4 PDF).</li>
+</ul>
+<h3 id="key-annotated-logic">5.2 Key Annotated Logic</h3>
+<h4 id="cycle-safe-epsilon-closure-sourcecodenfa.py">Cycle-Safe Epsilon
+Closure (<code>SourceCode/nfa.py</code>)</h4>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> epsilon_closure(<span class="va">self</span>, states: Set[<span class="bu">str</span>]) <span class="op">-&gt;</span> FrozenSet[<span class="bu">str</span>]:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Computes epsilon closure using BFS with a visited set.&quot;&quot;&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="va">self</span>.has_epsilon:</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">frozenset</span>(states)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    closure: Set[<span class="bu">str</span>] <span class="op">=</span> <span class="bu">set</span>(states)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    queue: List[<span class="bu">str</span>] <span class="op">=</span> <span class="bu">list</span>(states)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> queue:</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        current <span class="op">=</span> queue.pop(<span class="dv">0</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        destinations <span class="op">=</span> <span class="va">self</span>.transitions.get((current, CANONICAL_EPSILON), <span class="bu">frozenset</span>())</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> dest <span class="kw">in</span> destinations:</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> dest <span class="kw">not</span> <span class="kw">in</span> closure:</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>                closure.add(dest)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>                queue.append(dest)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">frozenset</span>(closure)</span></code></pre></div>
+<h4 id="step-simulation-sourcecodenfa.py">Step Simulation
+(<code>SourceCode/nfa.py</code>)</h4>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> step(<span class="va">self</span>, active_states: Set[<span class="bu">str</span>], symbol: <span class="bu">str</span>) <span class="op">-&gt;</span> FrozenSet[<span class="bu">str</span>]:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Union of destinations across active states followed by epsilon closure.&quot;&quot;&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    next_states: Set[<span class="bu">str</span>] <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> state <span class="kw">in</span> active_states:</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        dests <span class="op">=</span> <span class="va">self</span>.transitions.get((state, symbol), <span class="bu">frozenset</span>())</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        next_states.update(dests)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">self</span>.epsilon_closure(next_states)</span></code></pre></div>
+<hr />
+<h2 id="testing-verification">6. Testing &amp; Verification</h2>
+<h3 id="test-strategy">6.1 Test Strategy</h3>
+<p>The verification framework combines unit testing, boundary analysis,
+negative schema validation, CLI integration testing, and property-based
+verification: 1. <strong>Normal Acceptance &amp; Rejection:</strong>
+Confirming expected outcomes on positive words (e.g. <code>101</code>,
+<code>01</code>) and negative words (e.g. <code>010</code>). 2.
+<strong>Boundary Conditions:</strong> Testing empty string <span
+class="math inline"><em>ϵ</em></span>, missing transitions, empty final
+state sets <span class="math inline"><em>F</em> = ∅</span>, and dead
+ends. 3. <strong><span class="math inline"><em>ϵ</em></span>-NFA
+Capabilities:</strong> Testing <span
+class="math inline"><em>ϵ</em></span>-branching and termination on
+cyclic <span class="math inline"><em>ϵ</em></span>-transitions. 4.
+<strong>Exhaustive Property Testing:</strong> Testing all 511 binary
+words of length 0 to 8 against the independent specification <span
+class="math inline"><em>w</em>.endswith(<sup>′</sup>01<sup>′</sup>)</span>.</p>
+<h3 id="test-matrix-and-execution-results">6.2 Test Matrix and Execution
+Results</h3>
+<p>Table 2 details the 16 test cases executed by
+<code>python3 -m unittest discover -s TestCases -v</code>.</p>
+<p><strong>Table 2. Verification Test Matrix (Milestone-II)</strong> |
+Test ID | Method / Condition | Feature / Input Under Test | Expected
+Result | Actual Result Observed | Status | |:—:|:—|:—|:—|:—|:—:| |
+<strong>T01</strong> | <code>test_T01_reference_accepted_101</code> |
+Reference NFA <span class="math inline"><em>A</em></span>, word
+<code>101</code> | <code>ACCEPT</code>, final trace <span
+class="math inline">{<em>q</em>0, <em>q</em>2}</span> |
+<code>ACCEPT</code>, final set <span
+class="math inline">{<em>q</em>0, <em>q</em>2}</span> |
+<strong>PASS</strong> | | <strong>T02</strong> |
+<code>test_T02_reference_rejected_010</code> | Reference NFA <span
+class="math inline"><em>A</em></span>, word <code>010</code> |
+<code>REJECT</code>, final trace <span
+class="math inline">{<em>q</em>0, <em>q</em>1}</span> |
+<code>REJECT</code>, final set <span
+class="math inline">{<em>q</em>0, <em>q</em>1}</span> |
+<strong>PASS</strong> | | <strong>T03</strong> |
+<code>test_T03_reference_empty_word</code> | Reference NFA <span
+class="math inline"><em>A</em></span>, empty word <span
+class="math inline"><em>ϵ</em></span> | <code>REJECT</code>, trace only
+<span class="math inline">{<em>q</em>0} ∉ <em>F</em></span> |
+<code>REJECT</code>, initial set <span
+class="math inline">{<em>q</em>0}</span> | <strong>PASS</strong> | |
+<strong>T04</strong> |
+<code>test_T04_start_state_is_final_empty_word</code> | Machine <span
+class="math inline"><em>C</em></span>, empty word <span
+class="math inline"><em>ϵ</em></span> | <code>ACCEPT</code>, start state
+<span class="math inline"><em>s</em> ∈ <em>F</em></span> |
+<code>ACCEPT</code>, initial set <span
+class="math inline">{<em>s</em>}</span> | <strong>PASS</strong> | |
+<strong>T05</strong> | <code>test_T05_dead_end_empty_set</code> |
+Machine <span class="math inline"><em>B</em></span>, word
+<code>00</code> | Reaches <span class="math inline">∅</span> at step 2,
+<code>REJECT</code> | Reaches <span class="math inline">∅</span>,
+<code>REJECT</code> | <strong>PASS</strong> | | <strong>T06</strong> |
+<code>test_T06_unknown_symbol_validation_error</code> | Reference NFA
+<span class="math inline"><em>A</em></span>, word <code>012</code> |
+<code>ValueError</code>: symbol <code>'2'</code> at pos 3 |
+<code>ValueError</code> raised with symbol &amp; pos |
+<strong>PASS</strong> | | <strong>T07</strong> |
+<code>test_T07_undeclared_destination_validation_error</code>| JSON
+transition to state <code>q9</code> | <code>ValueError</code>:
+<code>q9</code> not declared in <span
+class="math inline"><em>Q</em></span>| <code>ValueError</code> raised
+during load | <strong>PASS</strong> | | <strong>T08</strong> |
+<code>test_T08_no_final_states</code> | Machine with <span
+class="math inline"><em>F</em> = ∅</span>, word <code>01</code> |
+<code>REJECT</code> (empty final set) | <code>REJECT</code> |
+<strong>PASS</strong> | | <strong>T09</strong> |
+<code>test_T09_multi_branch_convergence_deduplication</code>|
+Multi-branch paths to same state | Set union contains
+<code>{q0, q2}</code> (no duplicates) | Exactly <code>{q0, q2}</code>,
+deduplicated | <strong>PASS</strong> | | <strong>T10</strong> |
+<code>test_T10_exhaustive_binary_words_0_to_8</code> | All 511 binary
+words <span class="math inline">{0, 1}<sup> ≤ 8</sup></span> | 100%
+agreement with <span
+class="math inline"><em>w</em>.endswith(<sup>′</sup>01<sup>′</sup>)</span>
+| 511/511 matches confirmed | <strong>PASS</strong> | |
+<strong>T11</strong> | <code>test_T11_epsilon_nfa_simulation</code> |
+<span class="math inline"><em>ϵ</em></span>-NFA on <code>aab</code>,
+<code>bba</code>, <code>aaa</code> | <code>aab</code>, <code>bba</code>
+accepted; <code>aaa</code> rejected | Evaluated matching formal language
+| <strong>PASS</strong> | | <strong>T12</strong> |
+<code>test_T12_epsilon_cycle_termination</code> | <span
+class="math inline"><em>ϵ</em></span>-cycle <span
+class="math inline"><em>q</em><sub><em>a</em>1</sub> ↔︎ <em>q</em><sub><em>c</em><em>y</em><em>c</em><em>l</em><em>e</em></sub></span>
+| Safe termination without recursion limit | Terminated with exact
+closure set | <strong>PASS</strong> | | <strong>T13</strong> |
+<code>test_T13_contains_00</code> | NFA recognizing substring
+<code>'00'</code> | <code>1001</code> accepted, <code>0101</code>
+rejected | Exact language recognition | <strong>PASS</strong> | |
+<strong>T14</strong> |
+<code>test_T14_definition_validation_errors</code> | Missing JSON keys /
+malformed schema| <code>ValueError</code> with exact missing field |
+<code>ValueError</code> caught for all malformed cases |
+<strong>PASS</strong> | | <strong>T15</strong> |
+<code>test_T15_visualizers</code> | ASCII table, DOT, SVG, and HTML |
+All visualizers generate valid outputs | Non-empty formatted outputs
+confirmed | <strong>PASS</strong> | | <strong>T16</strong> |
+<code>test_T16_cli_execution</code> | CLI subprocess execution | Return
+code 0 for runs, 1 for errors | Expected output and return codes |
+<strong>PASS</strong> |</p>
+<p><em>Result:</em> <strong>16 passed, 0 failed in 0.123s (100% success
+rate).</strong></p>
+<hr />
+<h2 id="results-discussion">7. Results &amp; Discussion</h2>
+<h3 id="interactive-web-simulation-workbench">7.1 Interactive Web
+Simulation Workbench</h3>
+<p>The complete web frontend visualizer provides a unified execution
+environment. Figure 2 illustrates the active simulation workbench
+running the reference automaton on input word <code>101</code>.</p>
+<figure>
+<img
+src="file:///Users/devanshgulia/Coding/AutomataProject/Screenshots/web_workbench_demonstration.png"
+alt="Web Simulation Execution Workbench" />
+<figcaption aria-hidden="true">Web Simulation Execution
+Workbench</figcaption>
+</figure>
+<p><em>Workbench Feature Analysis:</em> 1. <strong>Decision
+Banner:</strong> Displays <code>ACCEPTED ✓</code> in the upper-right
+corner upon confirming that active state <span
+class="math inline"><em>q</em><sub>2</sub> ∈ <em>F</em></span> at the
+end of the input tape. 2. <strong>Input Tape:</strong> Displays the
+consumed symbols (<code>1</code>, <code>0</code>, <code>1</code>) with
+cell highlighting. 3. <strong>Automaton State Diagram:</strong> Renders
+states <span
+class="math inline"><em>q</em><sub>0</sub>, <em>q</em><sub>1</sub>, <em>q</em><sub>2</sub></span>,
+with currently active states <span
+class="math inline"><em>q</em><sub>0</sub></span> and <span
+class="math inline"><em>q</em><sub>2</sub></span> highlighted with an
+animated golden halo. 4. <strong>Step-by-Step Transition Trace:</strong>
+Displays step number, consumed symbol, and active state sets, with step
+3 highlighted in yellow. 5. <strong>Concrete Accepting Path:</strong>
+Confirms the exact transition chain:
+<code>(q0 -1-&gt; q0) → (q0 -0-&gt; q1) → (q1 -1-&gt; q2)</code>. 6.
+<strong>ASCII Transition Matrix:</strong> Renders <span
+class="math inline"><em>δ</em></span> with start (<span
+class="math inline">→</span>) and final (<span
+class="math inline">*</span>) state indicators.</p>
+<h3 id="terminal-simulation-traces">7.2 Terminal Simulation Traces</h3>
+<h4 id="accepted-word-101">Accepted Word <code>101</code></h4>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> python3 SourceCode/main.py TestCases/ends_in_01.json 101</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a> <span class="ex">0</span>  start    {q0}</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a> <span class="ex">1</span>  <span class="st">&#39;1&#39;</span>      {q0}</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a> <span class="ex">2</span>  <span class="st">&#39;0&#39;</span>      {q0, q1}</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a> <span class="ex">3</span>  <span class="st">&#39;1&#39;</span>      {q0, q2}</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ACCEPT</span></span></code></pre></div>
+<h4 id="rejected-word-010">Rejected Word <code>010</code></h4>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> python3 SourceCode/main.py TestCases/ends_in_01.json 010</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a> <span class="ex">0</span>  start    {q0}</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a> <span class="ex">1</span>  <span class="st">&#39;0&#39;</span>      {q0, q1}</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a> <span class="ex">2</span>  <span class="st">&#39;1&#39;</span>      {q0, q2}</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a> <span class="ex">3</span>  <span class="st">&#39;0&#39;</span>      {q0, q1}</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="ex">REJECT</span></span></code></pre></div>
+<p><em>Discussion:</em> After prefix <code>'01'</code>, the machine
+visits accepting state <span
+class="math inline"><em>q</em><sub>2</sub></span>. However, because
+symbol <code>'0'</code> remains to be consumed, the computation
+continues. As <span class="math inline"><em>q</em><sub>2</sub></span>
+has no outgoing transition on <code>'0'</code>, that path terminates.
+The remaining branch from <span
+class="math inline"><em>q</em><sub>0</sub></span> reaches <span
+class="math inline">{<em>q</em>0, <em>q</em>1}</span>. Neither is
+accepting, yielding <code>REJECT</code>. This confirms the necessity of
+checking acceptance only after consuming the entire input word.</p>
+<h4 id="alphabet-validation-diagnostic">Alphabet Validation
+Diagnostic</h4>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> python3 SourceCode/main.py TestCases/ends_in_01.json 012</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Validation</span> Error: Unknown symbol <span class="st">&#39;2&#39;</span> at position 3. Valid alphabet Σ = {0, 1}</span></code></pre></div>
+<h3 id="state-diagrams-and-visual-artifacts">7.3 State Diagrams and
+Visual Artifacts</h3>
+<h4 id="reference-automaton-l-x01">Reference Automaton (<span
+class="math inline"><em>L</em> = {<em>x</em>01}</span>)</h4>
+<figure>
+<img
+src="file:///Users/devanshgulia/Coding/AutomataProject/Screenshots/02_reference_nfa_diagram.png"
+alt="Reference NFA Diagram" />
+<figcaption aria-hidden="true">Reference NFA Diagram</figcaption>
+</figure>
+<h4 id="epsilon-nfa-with-epsilon-cycles">Epsilon-NFA with <span
+class="math inline"><em>ϵ</em></span>-Cycles</h4>
+<figure>
+<img
+src="file:///Users/devanshgulia/Coding/AutomataProject/Screenshots/07_epsilon_nfa_diagram.png"
+alt="Epsilon-NFA Diagram" />
+<figcaption aria-hidden="true">Epsilon-NFA Diagram</figcaption>
+</figure>
+<hr />
+<h2 id="team-contributions">8. Team Contributions</h2>
+<p>All team members contributed actively to the design, implementation,
+and verification of the project. Table 3 records the member-wise
+division of tasks.</p>
+<p><strong>Table 3. Team Member Contributions and Tasks</strong> | Team
+Member | Enrolment No. | Assigned Work Area | Specific Completed
+Contribution | |:—|:—:|:—|:—| | <strong>Ayush Jain</strong> |
+E22CSEU0001 | Formal Theory &amp; Proofs | Authored formal 5-tuple
+mathematical specifications, defined JSON schema requirements, and
+developed the inductive invariant proof of simulation correctness. | |
+<strong>Nimish Jain</strong> | E22CSEU0002 | Simulation Engine |
+Implemented core active-state set tracking logic in <code>nfa.py</code>,
+set deduplication mechanisms, step-by-step trace data structures, and
+the breadth-first accepting pathfinder. | | <strong>Vinit Jha</strong> |
+E22CSEU0003 | <span class="math inline"><em>ϵ</em></span>-NFA &amp;
+Validation | Designed and implemented the cycle-safe <span
+class="math inline"><em>ϵ</em></span>-closure algorithm using visited
+hashing, handled dead-end transitions (<span
+class="math inline">∅</span>), and authored strict JSON schema
+validation checks. | | <strong>Devansh Gulia</strong> | E22CSEU0004 |
+CLI, Server &amp; Testing | Developed the CLI entry point
+(<code>main.py</code>), Python REST API server (<code>server.py</code>),
+interactive REPL console, and the 16-test automated verification suite
+(<code>test_nfa.py</code>). | | <strong>Ryaan Singh</strong> |
+E22CSEU0005 | Visualizer &amp; Documentation | Engineered the
+pure-Python SVG layout engine, responsive web application
+(<code>web/index.html</code>, <code>app.js</code>,
+<code>style.css</code>), and compiled the comprehensive Milestone-II
+report. |</p>
+<hr />
+<h2 id="conclusion-and-future-scope">9. Conclusion and Future Scope</h2>
+<h3 id="achievements">9.1 Achievements</h3>
+<p>The Milestone-II deliverables successfully fulfill all project
+objectives: 1. Developed an efficient, standalone NFA and <span
+class="math inline"><em>ϵ</em></span>-NFA simulator with polynomial time
+complexity <span
+class="math inline"><em>O</em>(<em>n</em>(<em>m</em> + <em>E</em>))</span>
+and minimal working space <span
+class="math inline"><em>O</em>(<em>m</em>)</span>. 2. Handled all
+boundary conditions, including empty input strings (<span
+class="math inline"><em>ϵ</em></span>), dead ends, empty final sets, and
+cyclical <span class="math inline"><em>ϵ</em></span>-transitions. 3.
+Implemented a 16-test automated verification suite achieving a 100% pass
+rate, backed by property-based testing across all 511 binary words of
+length <span class="math inline"> ≤ 8</span>. 4. Delivered a modern,
+responsive web application featuring animated tape stepping, glowing
+state highlights, a live JSON editor, and batch testing tools. 5.
+Packaged the repository in strict conformity with Bennett University
+SCSET Milestone-II guidelines.</p>
+<h3 id="future-scope">9.2 Future Scope</h3>
+<p>Potential directions for future research and enhancements include: -
+<strong>Thompson’s Construction:</strong> Adding an automated regular
+expression parser converting arbitrary regex into equivalent <span
+class="math inline"><em>ϵ</em></span>-NFAs. - <strong>Automated Subset
+Construction:</strong> Implementing an NFA-to-DFA converter with
+Hopcroft’s state minimization algorithm. - <strong>Pushdown Automata
+(PDA):</strong> Extending the active-state simulation paradigm to
+simulate nondeterministic pushdown automata with stack
+configurations.</p>
+<hr />
+<h2 id="references">References</h2>
+<ol type="1">
+<li>J. E. Hopcroft, R. Motwani, and J. D. Ullman, <em>Introduction to
+Automata Theory, Languages, and Computation</em>, 3rd ed. Boston, MA:
+Pearson / Addison-Wesley, 2007.</li>
+<li>M. Sipser, <em>Introduction to the Theory of Computation</em>, 3rd
+ed. Boston, MA: Cengage Learning, 2013.</li>
+<li>Bennett University, School of Computer Science Engineering and
+Technology (SCSET), <em>Technical Project Report &amp; Source Code
+Documentation Guide: CSET302 Milestone-II</em>, Greater Noida, India,
+Nov. 2026.</li>
+<li>P. Linz, <em>An Introduction to Formal Languages and Automata</em>,
+6th ed. Burlington, MA: Jones &amp; Bartlett Learning, 2016.</li>
+<li>S. H. Rodger and T. W. Finley, <em>JFLAP: An Interactive Formal
+Languages and Automata Package</em>. Sudbury, MA: Jones &amp; Bartlett
+Publishers, 2006.</li>
+<li>L. D’Antoni, M. Helfrich, J. Křetínský, E. Ramneantu, and M.
+Weininger, “Automata Tutor v3,” in <em>Computer Aided Verification (CAV
+2020)</em>, Lecture Notes in Computer Science, vol. 12207, Springer,
+2020, pp. 3–14.</li>
+</ol>
+<hr />
+<h2 id="appendices">Appendices</h2>
+<h3 id="appendix-a-machine-schemas">Appendix A: Machine Schemas</h3>
+<h4
+id="reference-machine-a-ends-in-01-testcasesends_in_01.json">Reference
+Machine A: Ends in <code>01</code>
+(<code>TestCases/ends_in_01.json</code>)</h4>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Ends in 01&quot;</span><span class="fu">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;states&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;q0&quot;</span><span class="ot">,</span> <span class="st">&quot;q1&quot;</span><span class="ot">,</span> <span class="st">&quot;q2&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;alphabet&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;0&quot;</span><span class="ot">,</span> <span class="st">&quot;1&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;start_state&quot;</span><span class="fu">:</span> <span class="st">&quot;q0&quot;</span><span class="fu">,</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;final_states&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;q2&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;transitions&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q0&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;0&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q0&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q0&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;0&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q1&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q0&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;1&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q0&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q1&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;1&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q2&quot;</span><span class="fu">}</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h4
+id="epsilon-nfa-machine-ab-ba-with-epsilon-cycle-testcasesepsilon_nfa.json">Epsilon-NFA
+Machine: <code>(a*b | b*a)</code> with <span
+class="math inline"><em>ϵ</em></span>-Cycle
+(<code>TestCases/epsilon_nfa.json</code>)</h4>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Epsilon-NFA (a*b | b*a)&quot;</span><span class="fu">,</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;states&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;q_start&quot;</span><span class="ot">,</span> <span class="st">&quot;q_a1&quot;</span><span class="ot">,</span> <span class="st">&quot;q_a2&quot;</span><span class="ot">,</span> <span class="st">&quot;q_b1&quot;</span><span class="ot">,</span> <span class="st">&quot;q_b2&quot;</span><span class="ot">,</span> <span class="st">&quot;q_cycle&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;alphabet&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;a&quot;</span><span class="ot">,</span> <span class="st">&quot;b&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;start_state&quot;</span><span class="fu">:</span> <span class="st">&quot;q_start&quot;</span><span class="fu">,</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;final_states&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;q_a2&quot;</span><span class="ot">,</span> <span class="st">&quot;q_b2&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;transitions&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q_start&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;ε&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q_a1&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q_start&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;ε&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q_b1&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q_a1&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;a&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q_a1&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q_a1&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;b&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q_a2&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q_b1&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;b&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q_b1&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q_b1&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;a&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q_b2&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q_a1&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;ε&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q_cycle&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;q_cycle&quot;</span><span class="fu">,</span> <span class="dt">&quot;symbol&quot;</span><span class="fu">:</span> <span class="st">&quot;ε&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;q_a1&quot;</span><span class="fu">}</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h3
+id="appendix-b-test-suite-execution-log-testcasesrun_log.txt">Appendix
+B: Test Suite Execution Log (<code>TestCases/run_log.txt</code>)</h3>
+<pre><code>$ python3 -m unittest discover -s TestCases -v
+test_T01_reference_accepted_101 (test_nfa.TestNFASimulator.test_T01_reference_accepted_101) ... ok
+test_T02_reference_rejected_010 (test_nfa.TestNFASimulator.test_T02_reference_rejected_010) ... ok
+test_T03_reference_empty_word (test_nfa.TestNFASimulator.test_T03_reference_empty_word) ... ok
+test_T04_start_state_is_final_empty_word (test_nfa.TestNFASimulator.test_T04_start_state_is_final_empty_word) ... ok
+test_T05_dead_end_empty_set (test_nfa.TestNFASimulator.test_T05_dead_end_empty_set) ... ok
+test_T06_unknown_symbol_validation_error (test_nfa.TestNFASimulator.test_T06_unknown_symbol_validation_error) ... ok
+test_T07_undeclared_destination_validation_error (test_nfa.TestNFASimulator.test_T07_undeclared_destination_validation_error) ... ok
+test_T08_no_final_states (test_nfa.TestNFASimulator.test_T08_no_final_states) ... ok
+test_T09_multi_branch_convergence_deduplication (test_nfa.TestNFASimulator.test_T09_multi_branch_convergence_deduplication) ... ok
+test_T10_exhaustive_binary_words_0_to_8 (test_nfa.TestNFASimulator.test_T10_exhaustive_binary_words_0_to_8) ... ok
+test_T11_epsilon_nfa_simulation (test_nfa.TestNFASimulator.test_T11_epsilon_nfa_simulation) ... ok
+test_T12_epsilon_cycle_termination (test_nfa.TestNFASimulator.test_T12_epsilon_cycle_termination) ... ok
+test_T13_contains_00 (test_nfa.TestNFASimulator.test_T13_contains_00) ... ok
+test_T14_definition_validation_errors (test_nfa.TestNFASimulator.test_T14_definition_validation_errors) ... ok
+test_T15_visualizers (test_nfa.TestNFASimulator.test_T15_visualizers) ... ok
+test_T16_cli_execution (test_nfa.TestNFASimulator.test_T16_cli_execution) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.123s
+
+OK</code></pre>
+</body>
+</html>

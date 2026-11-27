@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ends in 01 - NFA Simulator (Bennett University CSET302)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #1565C0;
+      --primary-dark: #0D47A1;
+      --secondary: #2E7D32;
+      --danger: #C62828;
+      --warning: #F57F17;
+      --bg: #F4F6F9;
+      --card-bg: #FFFFFF;
+      --border: #CFD8DC;
+      --text: #263238;
+      --text-muted: #607D8B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);
+      color: white;
+      padding: 24px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(21,101,192,0.25);
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    header p { font-size: 14px; opacity: 0.9; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 850px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .card h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #ECEFF1;
+      padding-bottom: 8px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      font-family: monospace;
+      font-weight: 600;
+    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(21,101,192,0.15);
+    }
+    button {
+      padding: 10px 18px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary {
+      background: #ECEFF1;
+      color: #37474F;
+    }
+    button.secondary:hover { background: #CFD8DC; }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .status-badge {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .status-accept {
+      background: #E8F5E9;
+      color: var(--secondary);
+      border: 1.5px solid var(--secondary);
+    }
+    .status-reject {
+      background: #FFEBEE;
+      color: var(--danger);
+      border: 1.5px solid var(--danger);
+    }
+    .status-neutral {
+      background: #ECEFF1;
+      color: #455A64;
+    }
+    table.trace-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-family: monospace;
+      margin-top: 10px;
+    }
+    table.trace-table th, table.trace-table td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid #ECEFF1;
+    }
+    table.trace-table th {
+      background: #F8FAFC;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    table.trace-table tr.active-row {
+      background: #FFF9C4 !important;
+      font-weight: bold;
+    }
+    pre.ascii-table {
+      font-family: monospace;
+      font-size: 12px;
+      background: #F8FAFC;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      border: 1px solid #CFD8DC;
+      color: #37474F;
+    }
+    .tape {
+      display: flex;
+      gap: 4px;
+      margin: 12px 0;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .tape-cell {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 16px;
+      font-weight: bold;
+      background: white;
+    }
+    .tape-cell.consumed {
+      background: #E3F2FD;
+      border-color: #90CAF9;
+      color: #1565C0;
+    }
+    .tape-cell.current {
+      background: #FFF9C4;
+      border-color: #FBC02D;
+      color: #F57F17;
+      transform: scale(1.08);
+      box-shadow: 0 2px 6px rgba(245,127,23,0.3);
+    }
+    .formal-def {
+      font-size: 13px;
+      line-height: 1.8;
+      background: #F8FAFC;
+      padding: 12px 16px;
+      border-radius: 6px;
+      border-left: 4px solid var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="margin-bottom: 8px;">
+        <span class="badge">Bennett University</span>
+        <span class="badge">CSET302: Automata Theory</span>
+        <span class="badge">Milestone-II</span>
+      </div>
+      <h1>NFA Simulator & Interactive Visualizer</h1>
+      <p>Nondeterministic Finite Automata execution engine using active-state set tracking and step-by-step verification.</p>
+    </header>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <h2>
+        <span>Simulation Controls & Tape Inspection</span>
+        <span id="decision-badge" class="status-badge status-neutral" style="font-size: 13px; padding: 4px 12px;">READY</span>
+      </h2>
+      <div class="controls">
+        <input type="text" id="inputString" value="101" placeholder="Enter input word (e.g. 101, 01, or empty for ε)">
+        <button onclick="runSimulation()">Simulate Word</button>
+        <button class="secondary" onclick="resetToStart()">Reset</button>
+      </div>
+      
+      <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">Input Tape:</div>
+      <div class="tape" id="tape-container"></div>
+
+      <div class="stepper">
+        <button class="secondary" id="prev-btn" onclick="stepBackward()" disabled>&larr; Previous Step</button>
+        <button class="secondary" id="next-btn" onclick="stepForward()" disabled>Next Step &rarr;</button>
+        <span id="step-indicator" style="font-size: 14px; font-weight: 600; color: #455A64;">Step 0 / 0</span>
+        <span style="flex:1;"></span>
+        <span id="active-set-display" style="font-size: 15px; font-family: monospace; font-weight: bold; color: var(--primary);">
+          Active: {}
+        </span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Automaton State Diagram</h2>
+        <div id="svg-container" style="display: flex; justify-content: center; align-items: center; min-height: 280px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" width="100%" height="340" style="background-color:#ffffff; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#37474F"/>
+  </marker>
+  <marker id="arrow-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1E88E5"/>
+  </marker>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="1" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+  </filter>
+</defs>
+<path d="M 90.0 142.0 C 65.0 93.0, 135.0 93.0, 110.0 142.0" fill="none" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="100.0" y="108.0" font-size="13" font-weight="600" fill="#D32F2F" text-anchor="middle" background="#fff">0, 1</text>
+<line x1="132.0" y1="170.0" x2="314.0" y2="170.0" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="223.0" y="180.0" font-size="13" font-weight="600" fill="#1565C0" text-anchor="middle">0</text>
+<line x1="382.0" y1="170.0" x2="564.0" y2="170.0" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="473.0" y="180.0" font-size="13" font-weight="600" fill="#1565C0" text-anchor="middle">1</text>
+<line x1="23.0" y1="170.0" x2="68.0" y2="170.0" stroke="#1E88E5" stroke-width="3" marker-end="url(#arrow-start)"/>
+<circle cx="23.0" cy="170.0" r="4" fill="#1E88E5"/>
+<g filter="url(#shadow)">
+  <circle cx="100.0" cy="170.0" r="32.0" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+  <text x="100.0" y="175.0" font-size="16" font-weight="bold" fill="#212121" text-anchor="middle">q0</text>
+</g>
+<g filter="url(#shadow)">
+  <circle cx="350.0" cy="170.0" r="32.0" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+  <text x="350.0" y="175.0" font-size="16" font-weight="bold" fill="#212121" text-anchor="middle">q1</text>
+</g>
+<g filter="url(#shadow)">
+  <circle cx="600.0" cy="170.0" r="32.0" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+  <circle cx="600.0" cy="170.0" r="26.0" fill="none" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="600.0" y="175.0" font-size="16" font-weight="bold" fill="#212121" text-anchor="middle">q2</text>
+</g>
+</svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Step-by-Step Transition Trace</h2>
+        <div style="max-height: 320px; overflow-y: auto;">
+          <table class="trace-table" id="trace-table">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Consumed</th>
+                <th>Active States Set</th>
+              </tr>
+            </thead>
+            <tbody id="trace-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Formal Automaton Specification M = (Q, Σ, δ, q₀, F)</h2>
+        <div class="formal-def">
+          <div><strong>Machine Name:</strong> Ends in 01</div>
+          <div><strong>States Q:</strong> {q0, q1, q2}</div>
+          <div><strong>Alphabet Σ:</strong> {0, 1}</div>
+          <div><strong>Start State q₀:</strong> q0</div>
+          <div><strong>Final States F:</strong> {q2}</div>
+          <div><strong>Type:</strong> Standard Ordinary NFA</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Transition Table δ</h2>
+        <pre class="ascii-table">+---------+------------+-----------+
+| State   | Input 0    | Input 1   |
++---------+------------+-----------+
+|  -&gt; q0  | {q0, q1}   | {q0}      |
+|     q1  | ∅          | {q2}      |
+|   * q2  | ∅          | ∅         |
++---------+------------+-----------+</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const machine = {"name": "Ends in 01", "states": ["q0", "q1", "q2"], "alphabet": ["0", "1"], "start_state": "q0", "final_states": ["q2"], "has_epsilon": false};
+    const transitions = [{"from": "q0", "symbol": "0", "to": "q0"}, {"from": "q0", "symbol": "0", "to": "q1"}, {"from": "q0", "symbol": "1", "to": "q0"}, {"from": "q1", "symbol": "1", "to": "q2"}];
+    let currentTrace = [{"step": 0, "symbol": "start", "active": ["q0"], "display": "{q0}"}, {"step": 1, "symbol": "1", "active": ["q0"], "display": "{q0}"}, {"step": 2, "symbol": "0", "active": ["q0", "q1"], "display": "{q0, q1}"}, {"step": 3, "symbol": "1", "active": ["q0", "q2"], "display": "{q0, q2}"}];
+    let isAccepted = true;
+    let currentStepIdx = 0;
+
+    function renderTape(inputStr, currentIdx) {
+      const container = document.getElementById("tape-container");
+      container.innerHTML = "";
+      if (inputStr.length === 0) {
+        container.innerHTML = '<span style="font-family:monospace; color:#78909C; font-size:14px; padding: 6px;">[Empty string ε]</span>';
+        return;
+      }
+      for (let i = 0; i < inputStr.length; i++) {
+        const cell = document.createElement("div");
+        cell.className = "tape-cell";
+        cell.innerText = inputStr[i];
+        if (i < currentIdx) {
+          cell.classList.add("consumed");
+        } else if (i === currentIdx) {
+          cell.classList.add("current");
+        }
+        container.appendChild(cell);
+      }
+    }
+
+    function renderTraceTable(trace, activeIdx) {
+      const tbody = document.getElementById("trace-body");
+      tbody.innerHTML = "";
+      trace.forEach((step, idx) => {
+        const tr = document.createElement("tr");
+        if (idx === activeIdx) tr.className = "active-row";
+        const sym = step.step === 0 ? "start" : "'" + step.symbol + "'";
+        tr.innerHTML = `<td>${step.step}</td><td>${sym}</td><td>${step.display}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateStepView() {
+      if (!currentTrace || currentTrace.length === 0) return;
+      const step = currentTrace[currentStepIdx];
+      document.getElementById("step-indicator").innerText = `Step ${currentStepIdx} / ${currentTrace.length - 1}`;
+      document.getElementById("active-set-display").innerText = `Active: ${step.display}`;
+      
+      document.getElementById("prev-btn").disabled = (currentStepIdx === 0);
+      document.getElementById("next-btn").disabled = (currentStepIdx === currentTrace.length - 1);
+
+      const word = document.getElementById("inputString").value;
+      renderTape(word, currentStepIdx > 0 ? currentStepIdx - 1 : 0);
+      renderTraceTable(currentTrace, currentStepIdx);
+
+      // Highlight active states in SVG
+      const activeSet = new Set(step.active);
+      machine.states.forEach(state => {
+        const circles = document.querySelectorAll(`circle`);
+      });
+
+      // Update badge if at final step
+      const badge = document.getElementById("decision-badge");
+      if (currentStepIdx === currentTrace.length - 1) {
+        if (isAccepted) {
+          badge.className = "status-badge status-accept";
+          badge.innerText = "ACCEPTED ✓";
+        } else {
+          badge.className = "status-badge status-reject";
+          badge.innerText = "REJECTED ✗";
+        }
+      } else {
+        badge.className = "status-badge status-neutral";
+        badge.innerText = `SIMULATING (Step ${currentStepIdx})`;
+      }
+    }
+
+    function stepForward() {
+      if (currentStepIdx < currentTrace.length - 1) {
+        currentStepIdx++;
+        updateStepView();
+      }
+    }
+
+    function stepBackward() {
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        updateStepView();
+      }
+    }
+
+    function resetToStart() {
+      currentStepIdx = 0;
+      updateStepView();
+    }
+
+    function epsilonClosure(stateSet) {
+      let closure = new Set(stateSet);
+      let queue = Array.from(stateSet);
+      while (queue.length > 0) {
+        let curr = queue.shift();
+        transitions.forEach(t => {
+          if (t.from === curr && (t.symbol === "ε" || t.symbol === "" || t.symbol === "epsilon")) {
+            if (!closure.has(t.to)) {
+              closure.add(t.to);
+              queue.push(t.to);
+            }
+          }
+        });
+      }
+      return closure;
+    }
+
+    function stepMachine(activeSet, symbol) {
+      let nextStates = new Set();
+      activeSet.forEach(state => {
+        transitions.forEach(t => {
+          if (t.from === state && t.symbol === symbol) {
+            nextStates.add(t.to);
+          }
+        });
+      });
+      return epsilonClosure(nextStates);
+    }
+
+    function runSimulation() {
+      const word = document.getElementById("inputString").value;
+      // Validate alphabet
+      for (let i = 0; i < word.length; i++) {
+        if (!machine.alphabet.includes(word[i])) {
+          alert(`Error: Unknown symbol '${word[i]}' at position ${i + 1}. Valid alphabet is {${machine.alphabet.join(", ")}}`);
+          return;
+        }
+      }
+
+      // Simulate
+      let active = epsilonClosure(new Set([machine.start_state]));
+      let trace = [];
+      const fmt = (s) => s.size === 0 ? "∅" : "(' + Array.from(s).sort().join(', ') + ')";
+      trace.push({
+        step: 0,
+        symbol: "start",
+        active: Array.from(active).sort(),
+        display: fmt(active)
+      });
+
+      for (let i = 0; i < word.length; i++) {
+        const sym = word[i];
+        active = stepMachine(active, sym);
+        trace.push({
+          step: i + 1,
+          symbol: sym,
+          active: Array.from(active).sort(),
+          display: fmt(active)
+        });
+      }
+
+      // Check acceptance
+      const finalStatesSet = new Set(machine.final_states);
+      let accepted = false;
+      active.forEach(st => {
+        if (finalStatesSet.has(st)) accepted = true;
+      });
+
+      currentTrace = trace;
+      isAccepted = accepted;
+      currentStepIdx = trace.length - 1;
+      updateStepView();
+    }
+
+    // Initial render
+    window.onload = function() {
+      updateStepView();
+    };
+  </script>
+</body>
+</html>

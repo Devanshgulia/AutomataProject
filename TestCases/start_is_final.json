@@ -1,0 +1,11 @@
+{
+  "name": "Machine C (Start is Final)",
+  "description": "Start state s is also an accepting state, accepting empty word epsilon.",
+  "states": ["s", "f"],
+  "alphabet": ["0"],
+  "start_state": "s",
+  "final_states": ["s"],
+  "transitions": [
+    {"from": "s", "symbol": "0", "to": "f"}
+  ]
+}

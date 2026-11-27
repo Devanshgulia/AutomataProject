@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" width="100%" height="340" style="background-color:#ffffff; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#37474F"/>
+  </marker>
+  <marker id="arrow-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1E88E5"/>
+  </marker>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="1" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+  </filter>
+</defs>
+<path d="M 470.0 237.26279441628822 C 445.0 188.26279441628822, 515.0 188.26279441628822, 490.0 237.26279441628822" fill="none" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="480.0" y="203.26279441628822" font-size="13" font-weight="600" fill="#D32F2F" text-anchor="middle" background="#fff">a</text>
+<line x1="448.0" y1="265.2627944162882" x2="256.00000000000006" y2="265.2627944162883" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="352.0" y="247.26279441628822" font-size="13" font-weight="600" fill="#1565C0" text-anchor="middle">b</text>
+<path d="M 480.0 233.26279441628822 Q 504.0 170.0 480.0 110.73720558371176" fill="none" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="504.0" y="164.0" font-size="13" font-weight="600" fill="#1565C0" text-anchor="middle">ε</text>
+<path d="M 80.0 142.0 C 55.0 93.0, 125.0 93.0, 100.0 142.0" fill="none" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="90.0" y="108.0" font-size="13" font-weight="600" fill="#D32F2F" text-anchor="middle" background="#fff">b</text>
+<line x1="115.81163722000022" y1="151.08547161510234" x2="190.96190812749964" y2="96.01605001672166" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="161.66187884214267" y="130.8433520996621" font-size="13" font-weight="600" fill="#1565C0" text-anchor="middle">a</text>
+<path d="M 480.0 106.73720558371176 Q 456.0 170.0 480.0 229.26279441628822" fill="none" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="456.0" y="164.0" font-size="13" font-weight="600" fill="#1565C0" text-anchor="middle">ε</text>
+<line x1="584.1883627799998" y1="188.91452838489766" x2="509.0380918725003" y2="243.98394998327836" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="538.3381211578572" y="201.1566479003379" font-size="13" font-weight="600" fill="#1565C0" text-anchor="middle">ε</text>
+<line x1="578.0" y1="170.0" x2="126.0" y2="170.0" stroke="#37474F" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="352.0" y="152.0" font-size="13" font-weight="600" fill="#1565C0" text-anchor="middle">ε</text>
+<line x1="533.0" y1="170.0" x2="578.0" y2="170.0" stroke="#1E88E5" stroke-width="3" marker-end="url(#arrow-start)"/>
+<circle cx="533.0" cy="170.0" r="4" fill="#1E88E5"/>
+<g filter="url(#shadow)">
+  <circle cx="610.0" cy="170.0" r="32.0" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+  <text x="610.0" y="175.0" font-size="16" font-weight="bold" fill="#212121" text-anchor="middle">q_start</text>
+</g>
+<g filter="url(#shadow)">
+  <circle cx="480.0" cy="265.2627944162882" r="32.0" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+  <text x="480.0" y="270.2627944162882" font-size="16" font-weight="bold" fill="#212121" text-anchor="middle">q_a1</text>
+</g>
+<g filter="url(#shadow)">
+  <circle cx="220.00000000000006" cy="265.2627944162883" r="32.0" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+  <circle cx="220.00000000000006" cy="265.2627944162883" r="26.0" fill="none" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="220.00000000000006" y="270.2627944162883" font-size="16" font-weight="bold" fill="#212121" text-anchor="middle">q_a2</text>
+</g>
+<g filter="url(#shadow)">
+  <circle cx="90.0" cy="170.0" r="32.0" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+  <text x="90.0" y="175.0" font-size="16" font-weight="bold" fill="#212121" text-anchor="middle">q_b1</text>
+</g>
+<g filter="url(#shadow)">
+  <circle cx="219.9999999999999" cy="74.73720558371178" r="32.0" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+  <circle cx="219.9999999999999" cy="74.73720558371178" r="26.0" fill="none" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="219.9999999999999" y="79.73720558371178" font-size="16" font-weight="bold" fill="#212121" text-anchor="middle">q_b2</text>
+</g>
+<g filter="url(#shadow)">
+  <circle cx="480.0" cy="74.73720558371176" r="32.0" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+  <text x="480.0" y="79.73720558371176" font-size="16" font-weight="bold" fill="#212121" text-anchor="middle">q_cycle</text>
+</g>
+</svg>

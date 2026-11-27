@@ -1,0 +1,11 @@
+{
+  "name": "Invalid Undeclared State",
+  "description": "Malformed NFA: transition contains destination state q9 which is not declared in states.",
+  "states": ["q0", "q1", "q2"],
+  "alphabet": ["0", "1"],
+  "start_state": "q0",
+  "final_states": ["q2"],
+  "transitions": [
+    {"from": "q0", "symbol": "0", "to": "q9"}
+  ]
+}

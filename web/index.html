@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NFA Simulator — CSET302 Bennett University</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-title-area">
+        <h1>
+          <span>⚡ NFA Simulator & Visualizer</span>
+        </h1>
+        <div class="header-badges">
+          <span class="badge">Bennett University</span>
+          <span class="badge">SCSET: CSET302</span>
+          <span class="badge">Milestone-II</span>
+          <span class="badge">Automata Theory & Computability</span>
+        </div>
+      </div>
+      <div class="server-status-pill" id="server-status-pill">
+        <span class="status-dot" id="server-status-dot"></span>
+        <span id="server-status-text">Detecting Engine...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="main-nav">
+    <button class="tab-btn active" data-tab="simulator">
+      <span>▶ Simulator & Visualizer</span>
+    </button>
+    <button class="tab-btn" data-tab="editor">
+      <span>🛠 Automaton Builder & JSON</span>
+    </button>
+    <button class="tab-btn" data-tab="batch">
+      <span>🧪 Batch Tester & Verification</span>
+    </button>
+    <button class="tab-btn" data-tab="theory">
+      <span>📖 Theory & Documentation</span>
+    </button>
+  </nav>
+
+  <main class="container">
+
+    <!-- TAB 1: SIMULATOR & VISUALIZER -->
+    <section class="tab-content active" id="tab-simulator">
+      
+      <!-- Top Preset & Word Input Bar -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>Simulation Execution Workbench</span>
+          </div>
+          <div id="decision-badge" class="decision-badge badge-ready">READY</div>
+        </div>
+
+        <div class="sim-controls-bar">
+          <div style="min-width: 200px;">
+            <label for="preset-selector">Preset Automaton:</label>
+            <select id="preset-selector">
+              <option value="ends_in_01">Reference NFA (Ends in 01)</option>
+              <option value="contains_00">Contains '00'</option>
+              <option value="epsilon_nfa">Epsilon-NFA (a*b | b*a with ε-cycle)</option>
+              <option value="dead_end_nfa">Machine B (Dead End NFA)</option>
+              <option value="start_is_final">Machine C (Start is Final)</option>
+              <option value="even_zeros">Even Number of 0s</option>
+            </select>
+          </div>
+
+          <div class="sim-input-box">
+            <label for="sim-input-word">Input Word <em>w</em> (empty for ε):</label>
+            <input type="text" id="sim-input-word" value="101" placeholder="e.g. 101, 010, aab, or empty for ε">
+          </div>
+
+          <div style="display: flex; gap: 8px; align-self: flex-end;">
+            <button class="btn btn-primary" onclick="executeSimulation()">Simulate Word</button>
+            <button class="btn btn-secondary" onclick="resetSimulation()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Validation Error Alert -->
+        <div id="sim-error-alert" class="alert alert-danger" style="display: none;"></div>
+
+        <!-- Input Tape -->
+        <div class="tape-wrapper">
+          <div class="tape-label">
+            <span>INPUT TAPE:</span>
+            <span style="font-size: 11px; color: #78909C;">Left-to-right consumed symbols</span>
+          </div>
+          <div class="tape" id="tape-container"></div>
+        </div>
+
+        <!-- Stepper & Auto-Play Controls -->
+        <div class="stepper-bar">
+          <button class="btn btn-secondary" id="btn-prev" onclick="stepBackward()" disabled>&larr; Step Back</button>
+          <button class="btn btn-secondary" id="btn-next" onclick="stepForward()" disabled>Step Forward &rarr;</button>
+          <button class="btn btn-secondary" id="btn-play" onclick="toggleAutoPlay()">▶ Play</button>
+          
+          <div style="display: flex; align-items: center; gap: 8px; margin-left: 10px;">
+            <label for="play-speed" style="margin: 0; font-size: 12px;">Speed:</label>
+            <input type="range" id="play-speed" min="200" max="2000" step="100" value="800" style="width: 100px;">
+            <span id="speed-label" style="font-size: 12px; font-family: monospace;">800ms</span>
+          </div>
+
+          <span class="step-counter" id="step-counter">Step 0 of 0</span>
+          <div class="active-set-indicator" id="active-set-indicator">Active: {}</div>
+        </div>
+
+        <!-- Concrete Accepting Path Banner -->
+        <div class="accepting-path-banner" id="accepting-path-banner" style="display: none;">
+          <strong>Accepting Path Reconstructed:</strong>
+          <span class="path-chain" id="path-chain-text"></span>
+        </div>
+      </div>
+
+      <!-- Graph Viewport & Trace Table Grid -->
+      <div class="grid-2col">
+        <!-- Automaton Graph Viewport -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>Automaton State Diagram</span>
+            </div>
+            <span style="font-size: 12px; color: var(--text-muted);">Active states highlighted in gold</span>
+          </div>
+          <div class="graph-viewport" id="graph-container"></div>
+        </div>
+
+        <!-- Step-by-Step Trace Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>Step-by-Step Transition Trace</span>
+            </div>
+            <span style="font-size: 12px; color: var(--text-muted);">Click any row to jump to step</span>
+          </div>
+          <div class="table-scroll">
+            <table class="trace-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">Step</th>
+                  <th style="width: 90px;">Consumed</th>
+                  <th>Active States Set</th>
+                </tr>
+              </thead>
+              <tbody id="trace-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formal Specification & Transition Table Grid -->
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>Formal Specification M = (Q, Σ, δ, q₀, F)</span>
+            </div>
+          </div>
+          <div style="font-size: 13.5px; line-height: 1.8;">
+            <div><strong>Machine Name:</strong> <span id="meta-name">Ends in 01</span></div>
+            <div style="color: var(--text-muted); font-size: 12px; margin-bottom: 6px;" id="meta-desc"></div>
+            <div><strong>States Q:</strong> <code id="meta-states">{q0, q1, q2}</code></div>
+            <div><strong>Alphabet Σ:</strong> <code id="meta-alphabet">{0, 1}</code></div>
+            <div><strong>Start State q₀:</strong> <code id="meta-start">q0</code></div>
+            <div><strong>Final States F:</strong> <code id="meta-final">{q2}</code></div>
+            <div><strong>Type:</strong> <span id="meta-type" style="font-weight: 600; color: var(--primary);">Standard NFA</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>Transition Function δ (ASCII Table)</span>
+            </div>
+          </div>
+          <pre class="ascii-box" id="ascii-table-box"></pre>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: AUTOMATON BUILDER & JSON EDITOR -->
+    <section class="tab-content" id="tab-editor">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>NFA JSON Definition & Custom Builder</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <label class="btn btn-secondary" style="margin: 0; cursor: pointer;">
+              Upload JSON <input type="file" id="file-upload" accept=".json" style="display: none;">
+            </label>
+            <button class="btn btn-secondary" onclick="downloadMachineJson()">Download JSON</button>
+            <button class="btn btn-primary" onclick="applyJsonFromEditor()">Apply & Simulate</button>
+          </div>
+        </div>
+
+        <div id="editor-alert" class="alert" style="display: none;"></div>
+
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+          Define your automaton in the formal JSON schema. You can edit states, alphabet, initial state, accepting states, and transitions (use <code>"symbol": "ε"</code> or <code>""</code> for epsilon transitions).
+        </p>
+
+        <textarea class="code-editor" id="json-editor-area" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 3: BATCH TESTING & PROPERTY VERIFIER -->
+    <section class="tab-content" id="tab-batch">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>Batch Word Testing & Language Property Verification</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-secondary" onclick="run511PropertyTest()">Run All 511 Binary Words (Property Test)</button>
+            <button class="btn btn-primary" onclick="runBatchTests()">Simulate Batch Words</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="batch-words-input">Enter candidate words (one per line or comma-separated):</label>
+          <textarea id="batch-words-input" rows="4" style="font-family: monospace; font-size: 14px;" placeholder="101&#10;010&#10;00&#10;11101&#10;10&#10;01">101
+010
+00
+11101
+10
+01
+1100
+0101
+100101
+</textarea>
+        </div>
+
+        <div id="batch-summary" style="font-weight: 600; font-size: 13.5px; color: var(--primary); margin: 12px 0;"></div>
+
+        <div class="table-scroll">
+          <table class="batch-table">
+            <thead>
+              <tr>
+                <th style="width: 40px;">#</th>
+                <th>Candidate Word <em>w</em></th>
+                <th>Outcome</th>
+                <th>Final Active States</th>
+                <th style="width: 120px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="batch-results-tbody">
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 16px;">
+                  Click "Simulate Batch Words" to test multiple strings simultaneously.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: THEORY & DOCUMENTATION -->
+    <section class="tab-content" id="tab-theory">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>Automata Theory & Mathematical Formulation</span>
+          </div>
+        </div>
+
+        <div style="font-size: 14px; line-height: 1.7; color: var(--text-main);">
+          <h3 style="color: var(--primary-dark); margin: 16px 0 8px 0;">1. Formal NFA 5-Tuple Definition</h3>
+          <p>
+            An ordinary Nondeterministic Finite Automaton (NFA) is defined as the 5-tuple:
+            <br>
+            <code>M = (Q, Σ, δ, q₀, F)</code>
+          </p>
+          <ul style="margin: 8px 0 16px 24px;">
+            <li><strong>Q:</strong> Finite non-empty set of state identifiers.</li>
+            <li><strong>Σ:</strong> Finite input alphabet (single-character symbols, excluding ε).</li>
+            <li><strong>δ:</strong> Transition function mapping <code>Q × (Σ ∪ {ε}) → P(Q)</code>.</li>
+            <li><strong>q₀:</strong> Start state (an element of <code>Q</code>).</li>
+            <li><strong>F:</strong> Set of accepting or final states (a subset of <code>Q</code>).</li>
+          </ul>
+
+          <h3 style="color: var(--primary-dark); margin: 16px 0 8px 0;">2. Active-State Set Tracking Invariant</h3>
+          <p>
+            At each input prefix <code>w[0:k]</code>, the simulator tracks the exact set of currently reachable active states:
+            <br>
+            <code>Activeₖ₊₁ = ε-closure( ⋃_{q ∈ Activeₖ} δ(q, a) )</code>
+          </p>
+          <p>
+            This avoids exponential branch explosion by merging identical state paths that consumed the same prefix. A word <code>w</code> is accepted if and only if:
+            <br>
+            <code>Active_{|w|} ∩ F ≠ ∅</code>
+          </p>
+
+          <h3 style="color: var(--primary-dark); margin: 16px 0 8px 0;">3. Cycle-Safe Epsilon Closure</h3>
+          <p>
+            For ε-NFAs, the ε-closure of a state set <code>S</code> is computed using a Breadth-First Search (BFS) with a visited set. Even in the presence of cyclical ε-transitions (e.g. <code>q₁ -ε-> q₂ -ε-> q₁</code>), the visited set guarantees termination in strictly <code>O(m + E_ε)</code> steps.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

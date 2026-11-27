@@ -1,0 +1,11 @@
+{
+  "name": "Machine B (Dead End)",
+  "description": "Single transition on '0' from s to f. Second '0' has no outgoing edge, leading to empty active set.",
+  "states": ["s", "f"],
+  "alphabet": ["0"],
+  "start_state": "s",
+  "final_states": ["f"],
+  "transitions": [
+    {"from": "s", "symbol": "0", "to": "f"}
+  ]
+}

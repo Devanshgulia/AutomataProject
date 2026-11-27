@@ -1,0 +1,14 @@
+{
+  "name": "Ends in 01",
+  "description": "Recognises the language L = {x01 | x in {0, 1}*}. Reference Machine A.",
+  "states": ["q0", "q1", "q2"],
+  "alphabet": ["0", "1"],
+  "start_state": "q0",
+  "final_states": ["q2"],
+  "transitions": [
+    {"from": "q0", "symbol": "0", "to": "q0"},
+    {"from": "q0", "symbol": "0", "to": "q1"},
+    {"from": "q0", "symbol": "1", "to": "q0"},
+    {"from": "q1", "symbol": "1", "to": "q2"}
+  ]
+}

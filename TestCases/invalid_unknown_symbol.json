@@ -1,0 +1,11 @@
+{
+  "name": "Invalid Unknown Symbol",
+  "description": "Malformed NFA: transition contains symbol '2' which is not in alphabet {0, 1}.",
+  "states": ["q0", "q1"],
+  "alphabet": ["0", "1"],
+  "start_state": "q0",
+  "final_states": ["q1"],
+  "transitions": [
+    {"from": "q0", "symbol": "2", "to": "q1"}
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "machines": [
+    {
+      "name": "Ends in 01",
+      "id": "machine_a",
+      "states": ["q0", "q1", "q2"],
+      "alphabet": ["0", "1"],
+      "start_state": "q0",
+      "final_states": ["q2"],
+      "transitions": [
+        {"from": "q0", "symbol": "0", "to": "q0"},
+        {"from": "q0", "symbol": "0", "to": "q1"},
+        {"from": "q0", "symbol": "1", "to": "q0"},
+        {"from": "q1", "symbol": "1", "to": "q2"}
+      ]
+    },
+    {
+      "name": "Dead End NFA",
+      "id": "machine_b",
+      "states": ["s", "f"],
+      "alphabet": ["0"],
+      "start_state": "s",
+      "final_states": ["f"],
+      "transitions": [
+        {"from": "s", "symbol": "0", "to": "f"}
+      ]
+    },
+    {
+      "name": "Start is Final",
+      "id": "machine_c",
+      "states": ["s", "f"],
+      "alphabet": ["0"],
+      "start_state": "s",
+      "final_states": ["s"],
+      "transitions": [
+        {"from": "s", "symbol": "0", "to": "f"}
+      ]
+    }
+  ]
+}
